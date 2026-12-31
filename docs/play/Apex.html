@@ -1,0 +1,152 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>APEX / Лаборатория ИИ</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:20px;max-width:1510px;background:#0d1016;color:#edf2fa;font:14px 'Segoe UI',sans-serif}header,section,label,nav,footer{display:flex;align-items:center;gap:12px}header{margin-bottom:20px}strong{font:italic 1000 26px Arial;letter-spacing:-1px}i,b,output{color:#c1fb55}small,span{color:#9ba7ba}header span{border-left:1px solid #414754;padding-left:14px}button,select{cursor:pointer;color:inherit;background:#262d39;border:1px solid #394150;border-radius:8px;font:bold 14px inherit;font-family:inherit;font-weight:600;padding:10px 13px}button:hover,select:hover{border-color:#baff55}header button,output,nav span{margin-left:auto}main{display:grid;grid-template-columns:1fr 315px;gap:16px}article,aside,dialog{background:#161b24;border:1px solid #2b3340;border-radius:15px;overflow:hidden;color:inherit}article{align-self:start}section{justify-content:space-around;padding:16px 0}section div{display:grid;gap:4px}small{font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:650}em{font:700 clamp(16px,2vw,27px) monospace}canvas{display:block;width:100%}footer,nav{padding:14px;flex-wrap:wrap}footer{border-bottom:1px solid #303743}#go,.active{background:#bdfe56;color:#141b11;border-color:transparent}#go{min-width:145px;font-size:16px}input{accent-color:#bafb52;cursor:pointer;margin:0}aside{padding:17px}h3{margin:0 0 15px;font-size:18px}aside label{margin:11px 0 4px}input[type=range]{width:100%;height:13px}details{border-top:1px solid #303743;margin-top:14px;padding-top:12px}summary{cursor:pointer;font-weight:bold}aside button{margin-top:12px}dialog{max-width:min(500px,92vw);line-height:1.55}dialog::backdrop{background:#050911ba}#log{font:13px monospace;color:#c3cede}#graph{height:46px}nav{font-size:13px} @media(max-width:900px){main{grid-template-columns:1fr}body{padding:8px}header span{display:none}header{flex-wrap:wrap;margin-bottom:8px}footer{gap:7px}small{font-size:9px}nav span{margin:0}}
+</style>
+<header><strong><i>///</i> APEX <i>AI</i></strong><span>Гоночная лаборатория</span><button onclick="help.showModal()">Как играть</button><select id=map><option>01 · Сосновый бор</option><option>02 · Медный каньон</option><option>03 · Ледяная петля</option></select></header>
+<main><article><section><div><small>Поколение</small><em id=gen>01</em></div><div><small>На трассе</small><em id=live></em></div><div><small>Время круга</small><em id=time></em></div><div><small>Рекорд</small><em><b id=best></b></em></div></section>
+<canvas id=road width=1800 height=1120></canvas>
+<footer><button id=go>▶ Старт</button><button id=skip title="Завершить расчёт поколения">До финиша »</button><select id=rate><option value=1>×1</option><option selected value=2>×2</option><option value=5>×5</option><option value=20>×20</option></select><label><input id=auto type=checkbox checked>Автозапуск</label></footer>
+<nav><b id=statusLine>Готов к старту</b><span id=log></span></nav></article>
+<aside><h3>Настройка ИИ</h3><div id=controls></div>
+<details open><summary>Баги физики</summary><label><input type=checkbox checked id=wall>Отскок от борта</label><label><input type=checkbox checked id=warp>Срез через текстуры</label><label><input type=checkbox checked id=boost>Двойной разгон</label></details>
+<details><summary>Телеметрия и отбор</summary><div id=extra></div><label><input type=checkbox id=ghost checked>Призрак рекорда</label><label><input type=checkbox id=vision>Прогноз поворота</label><button id=reset>Сбросить обучение</button></details>
+<details open><summary>Прогресс поколений</summary><canvas id=graph width=560 height=92></canvas><small id=result></small></details>
+</aside></main>
+<dialog id=help><h3>Цель — самый быстрый круг</h3>Нажми «Старт». Салатовая машина лидирует. Каждый пилот подбирает скорость и смещение на 24 участках. Лучшие передают настройки следующему поколению с небольшими случайными изменениями. Сначала важнее доехать, потом — улучшать время.
+<p>Для разведки повысь мутацию. Если все разбиваются, снизь газ или увеличь запас торможения. «До финиша» мгновенно рассчитывает оставшуюся часть попытки.</p>
+<p>Фиолетовый портал срабатывает на правой стороне дороги по ходу движения. Голубые стрелки дают два импульса ближе к центру. Касание борта под малым углом ускоряет машину. ИИ наследует склонность использовать эти трюки.</p>
+<p>Настройки физики и пилотов вступают в силу со следующего старта. Рекорды и обучение сохраняются отдельно для каждой трассы в этом браузере. График показывает долю круга, затем выигрыш в скорости.</p><button onclick="help.close()">Понятно</button></dialog>
+<script>
+const $=id=>document.getElementById(id), ctx=$('road').getContext('2d'), bg=document.createElement('canvas'),g=bg.getContext('2d')
+bg.width=1800;bg.height=1120;g.scale(2,2);ctx.scale(2,2)
+for(let [id,name,min,max,v,step=1,box='controls'] of [['count','Машин',2,80,24],['mut','Мутация, %',0,100,24],['gas','Газ, %',55,140,100],['brake','Запас торможения, %',0,100,40],['steer','Реакция руля, %',10,100,70],['risk','Интерес к багам, %',0,100,65],['elite','Доля лучших, %',5,80,20,1,'extra'],['look','Обзор, ед.',5,100,45,1,'extra'],['grip','Сцепление, %',50,150,100,1,'extra']]){
+$(box).insertAdjacentHTML('beforeend',`<label for=${id}>${name}<output id=o${id}>${v}</output></label><input id=${id} type=range min=${min} max=${max} value=${v} oninput="document.getElementById('o${id}').value=this.value">`)}
+let tracks=[[[370,462],[167,462],[91,389],[123,251],[105,131],[205,85],[352,118],[431,236],[545,188],[630,85],[783,107],[810,232],[695,299],[741,423],[570,462]],[[370,462],[125,445],[93,302],[290,234],[151,118],[340,86],[543,195],[729,80],[807,188],[631,305],[773,449],[560,462]],[[370,467],[115,439],[126,280],[95,123],[253,92],[305,292],[442,300],[489,112],[737,86],[812,208],[654,273],[733,426],[568,467]]]
+let level,P,L,agents,historyData,pool,record,tick,running,done,cfg,n,leader,events
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),rand=()=>Math.random()*2-1,point=s=>P[(Math.round(s)+L)%L],fmt=t=>t?(t/60).toFixed(3)+' с':'—.———'
+function build(){
+let a=tracks[level],raw=[],d=0,last
+for(let j=0;j<=a.length*500;j++){
+let k=Math.floor(j/500),t=j/500-k,F=h=>a[(k+h+a.length)%a.length],xy=i=>{let [u,v,w,z]=[-1,0,1,2].map(h=>F(h)[i]);return v+.5*t*(w-u+t*(2*u-5*v+4*w-z+t*(3*v-u-3*w+z)))}
+let x=xy(0),y=xy(1)
+if(last)d+=Math.hypot(x-last.x,y-last.y)
+raw.push(last={x,y,d})}
+L=Math.floor(d);let r=1
+P=Array.from({length:L},(_,i)=>{while(raw[r].d<i)r++;let a=raw[r-1],b=raw[r],f=(i-a.d)/(b.d-a.d);return{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f}})
+P.forEach((p,i)=>p.a=Math.atan2(point(i+3).y-point(i-3).y,point(i+3).x-point(i-3).x))
+P.forEach((p,i)=>p.k=Math.sin(point(i+14).a-point(i-14).a)/28)
+paint()}
+function at(c,s,y=0){let p=point(s);c.save();c.translate(p.x,p.y);c.rotate(p.a);c.translate(0,y)}
+function rect(c,col,...args){c.fillStyle=col;c.fillRect(...args)}
+function paint(){
+let seed=23,R=()=> (seed=seed*16807%2147483647)/2147483647
+let [grass,dark,leaf,light]=[['#478b54','#164e43','#207252','#73b94f'],['#c08056','#763d37','#a95637','#f5a657'],['#aed4dc','#325772','#52869b','#ebfbff']][level]
+rect(g,grass,0,0,900,560)
+for(let i=-600;i<900;i+=76){g.fillStyle='#ffffff0a';g.beginPath();g.moveTo(i,0);g.lineTo(i+38,0);g.lineTo(i+598,560);g.lineTo(i+560,560);g.fill()}
+for(let i=0;i<3200;i++)rect(g,'#14212422',R()*900,R()*560,2+R()*5,2)
+for(let i=0;i<820;i++){
+let x=R()*900,y=R()*560;if(P.some((p,j)=>j%12==0&&Math.hypot(x-p.x,y-p.y)<63))continue
+g.save();g.translate(x,y);let z=.45+R()*.85;g.scale(z,z);g.rotate(R()*2)
+for(let [col,w,h] of [['#091d2944',17,5],[dark,16,0],[leaf,13,-2],[light,8,-5]])rect(g,col,h-w,h-w,2*w,2*w)
+g.restore()}
+function path(w,color,dash=[]){g.beginPath();P.forEach((p,i)=>{if(i%3==0)g.lineTo(p.x,p.y)});g.closePath();g.setLineDash(dash);g.lineWidth=w;g.strokeStyle=color;g.stroke()}
+path(94,'#11192b44');path(85,'#222c35');path(80,'#f4f2dc');path(80,'#ee5350',[14,14]);path(67,'#30353f');path(61,'#444955');path(58,'#373d47');path(40,'#3b414b');path(2,'#ffffff50',[12,14]);g.setLineDash([])
+for(let s=75;s<L;s+=170){at(g,s);g.strokeStyle='#ffffff66';g.lineWidth=3;g.beginPath();g.moveTo(-5,-7);g.lineTo(3,0);g.lineTo(-5,7);g.stroke();g.restore()}
+at(g,0);for(let i=0;i<3;i++)for(let j=0;j<16;j++)rect(g,(i+j)%2?'white':'#161922',i*4-6,j*4-32,4,4);g.restore()
+for(let i=0;i<3;i++){let x=285+i*74,y=tracks[level][0][1]+50;rect(g,'#192c38',x,y,70,37);rect(g,'#87949f',x,y,68,31);for(let j=0;j<4;j++)rect(g,'#303d4b',x+3,y+3+j*7,62,4);for(let j=0;j<45;j++)rect(g,['#ffc457','white','#e65854','#57cbfb'][j%4],x+4+R()*58,y+3+7*(j%4),3,3)}
+}
+function prepare(){
+cfg={};document.querySelectorAll('input').forEach(e=>cfg[e.id]=e.type=='range'?+e.value:e.checked)
+tick=0;events=[0,0,0];done=false
+agents=Array.from({length:cfg.count},(_,i)=>{
+let parent=pool[i%Math.max(1,pool.length)],dna=Array.from({length:51},(_,j)=>parent?clamp(parent[j]+(i?rand()*cfg.mut*.012:0),-1,1):rand())
+return {dna,s:0,y:0,v:0,dy:0,id:i,trace:[],hits:0,cool:0}})
+leader=agents[0]}
+function step(){
+tick++
+for(let a of agents){
+if(a.dead||a.end)continue
+let {s,v,y,dna:h}=a,p=point(s),j=Math.floor(24*s/L)*2
+let turn=0
+for(let u=0;u<=cfg.look;u+=5)turn=Math.max(turn,Math.abs(point(s+u).k)*(1-u/(cfg.look*1.6)))
+let target=(3.45+h[j]*.78)*cfg.gas/100/(1+turn*(16+cfg.brake*.56))
+v+=clamp(target-v,-.047,.031)
+let lane=h[j+1]*17,skill=i=>h[48+i]+cfg.risk/50>1
+if(cfg.warp&&skill(0)&&s/L>.265&&s/L<.32)lane=17
+if(cfg.boost&&skill(1)&&s/L>.645&&s/L<.70)lane=0
+if(!a.hits&&cfg.wall&&skill(2)&&s/L>.04&&s/L<.095)lane=28
+let grip=cfg.grip/100*(level==2?.82:1)
+a.dy=.74*a.dy+clamp((lane-y)*.012*cfg.steer/70,-.31,.31)-p.k*v*v*1.55/grip
+y+=a.dy
+if(Math.abs(y)>27){
+if(cfg.wall&&Math.abs(a.dy)<1.17&&tick>a.cool){a.dy=-Math.sign(y)*2.1;y=Math.sign(y)*26;v+=1.3;a.cool=tick+24;a.hits++;events[0]++}
+else a.dead=true}
+a.v=Math.min(6,v);a.y=y;a.s=s+a.v/(1-clamp(p.k*y,-.35,.35))
+if(cfg.warp&&s<L*.32&&a.s>=L*.32&&y>9){a.s=L*.405;a.y=0;a.dy=0;events[1]++}
+if(cfg.boost&&s<L*.70&&a.s>=L*.70){a.v+=Math.abs(y)<7?2.45:.65;if(Math.abs(y)<7)events[2]++}
+a.trace.push([Math.round(a.s),Math.round(a.y)])
+if(!a.dead&&a.s>=L)a.end=tick
+if(tick>=3600&&!a.end)a.dead=true
+}
+leader=agents.filter(a=>!a.dead).sort((a,b)=>(a.end||Infinity)-(b.end||Infinity)||b.s-a.s)[0]||agents.reduce((a,b)=>a.s>b.s?a:b)
+if(agents.every(a=>a.dead||a.end))finish()}
+function score(a){return a.end?1+650/a.end:Math.min(.999,a.s/L)}
+function finish(){
+done=true;agents.sort((a,b)=>score(b)-score(a));leader=agents[0]
+pool=agents.slice(0,Math.ceil(cfg.count*cfg.elite/100)).map(a=>a.dna)
+if(leader.end&&(!record||leader.end<record.end))record={end:leader.end,trace:leader.trace}
+historyData.push(score(leader));n++
+try{localStorage.setItem('apex3'+level,JSON.stringify([pool,record,historyData.slice(-80),n]))}catch{}
+if(!$('auto').checked)running=false
+chart()}
+function chart(){
+let c=$('graph').getContext('2d'),h=historyData.slice(-50),lo=Math.min(...h)-.03,hi=Math.max(...h)+.03
+c.clearRect(0,0,560,92)
+h.forEach((v,i)=>{let height=76*(v-lo)/(hi-lo);rect(c,v>=1?'#bcfa58':'#62bbfc',i*11,85-height,8,height)})
+$('result').textContent=h.length?'Лучший результат заезда · '+(h.at(-1)>=1?fmt(Math.round(650/(h.at(-1)-1))):Math.floor(h.at(-1)*100)+'%'):'Пока нет заездов'}
+function init(clear=false){
+running=false;level=$('map').selectedIndex;build();let data
+try{if(clear)localStorage.removeItem('apex3'+level);data=JSON.parse(localStorage.getItem('apex3'+level))}catch{}
+;[pool,record,historyData,n]=data||[[],null,[],0];prepare();chart();draw()}
+function car(s,y,color,alpha=1){
+let c=ctx;at(c,s,y);c.globalAlpha=alpha
+rect(c,'#12192788',-11,-5,25,14)
+for(let x of [-9,5])rect(c,'#10151d',x,-8,6,16)
+rect(c,color,-10,-6,22,12);rect(c,'#122333',-5,-5,11,10);rect(c,'#7296aa',3,-4,2,8);rect(c,color,-4,-4,6,8);rect(c,'#10131c',-11,-8,3,16)
+for(let j of [-5,3])rect(c,'white',10,j,2,2)
+c.restore()}
+function draw(){
+let c=ctx;c.drawImage(bg,0,0,900,560)
+for(let [f,color,start,w] of [[.32,'#cc80ff',9,23],[.405,'#cc80ff',-10,20],[.70,'#48ecff',-9,18]]){
+if(f==.70?!cfg.boost:!cfg.warp)continue
+at(c,L*f);c.shadowBlur=14;c.shadowColor=color;rect(c,color+'77',-17,start,34,w);c.strokeStyle=color;c.lineWidth=4
+for(let x of [-12,-2,8]){c.beginPath();c.moveTo(x,start);c.lineTo(x+6,start+w/2);c.lineTo(x,start+w);c.stroke()}c.restore()}
+let ghost=record?.trace[tick-1];if(ghost&&$('ghost').checked)car(...ghost,'white',.45)
+for(let a of agents){
+if(a===leader)continue
+if(!tick){if(a.id<12)car(-25*Math.ceil(a.id/2),a.id%2?14:-14,['#f57657','#55c8ff','#ffbf44','#b6a0ff'][a.id%4]);continue}
+if(a.dead){at(c,a.s,a.y);rect(c,'#ff7658',-3,-3,6,6);c.restore()}
+else if(!a.end)car(a.s,a.y,['#ff7357','#5bd5ff','#ffbf44','#b6a0ff'][a.id%4],.76)}
+let a=leader
+if($('vision').checked)for(let i=5;i<=cfg.look;i+=5){at(c,a.s+i);rect(c,'#cbff66',-1,-1,3,3);c.restore()}
+car(a.s,a.y,'#beff36')
+let p=point(a.s),x=clamp(p.x-Math.sin(p.a)*a.y,45,855),y=Math.max(26,p.y+Math.cos(p.a)*a.y-23)
+rect(c,'#101823',x-39,y-19,78,20);c.fillStyle='#c1ff56';c.font='bold 12px Arial';c.textAlign='center';c.fillText(tick?Math.round(a.v*108)+' км/ч':'СТАРТ',x,y-5)
+$('gen').textContent=String(n+(done?0:1)).padStart(2,'0')
+$('live').textContent=agents.filter(a=>!a.dead&&!a.end).length+' / '+agents.length
+$('time').textContent=((a.end||tick)/60).toFixed(2)+' с';$('best').textContent=fmt(record?.end)
+$('go').textContent=running?'Ⅱ Пауза':done?'▶ Новый заезд':tick?'▶ Продолжить':'▶ Старт'
+$('statusLine').textContent=done?'Финишировали '+agents.filter(a=>a.end).length+' из '+agents.length:!tick?'Готов к старту':(running?'Лидер':'Пауза')+' · '+Math.min(100,Math.floor(a.s/L*100))+'%'
+$('log').textContent='Отскоки '+events[0]+' · Срезы '+events[1]+' · Разгоны '+events[2]}
+$('map').onchange=()=>init()
+$('reset').onclick=()=>{if(confirm('Удалить рекорд и обучение текущей трассы?'))init(true)}
+$('go').onclick=()=>{if(done||!tick){prepare();running=true}else running=!running;draw()}
+$('skip').onclick=()=>{if(done||!tick)prepare();running=false;while(!done)step();draw()}
+document.querySelectorAll('input').forEach(e=>e.addEventListener('input',()=>{if(!tick)prepare();draw()}))
+let last=0,acc=0
+function frame(t){if(running){acc+=Math.min(100,t-last)*.06*+$('rate').value
+while(acc>=1&&running){if(done)prepare();step();acc--}draw()}last=t;requestAnimationFrame(frame)}
+init();requestAnimationFrame(frame)
+</script></html>
+
+

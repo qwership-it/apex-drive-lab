@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 820 570">
+<defs>
+<linearGradient id="t" x2="0" y2="100%"><stop stop-color="#131a21"/><stop offset=".25" stop-color="#363d47"/><stop offset=".52" stop-color="#111820"/><stop offset=".8" stop-color="#080c11"/><stop offset="1" stop-color="#29333e"/></linearGradient>
+<linearGradient id="b" x2="100%" y2="0"><stop stop-color="#5a8500"/><stop offset=".22" stop-color="#c1fc18"/><stop offset=".42" stop-color="#efff9a"/><stop offset=".48" stop-color="#c4ff24"/><stop offset=".81" stop-color="#97d500"/><stop offset=".9" stop-color="#598500"/><stop offset="1" stop-color="#beff2d"/></linearGradient>
+<linearGradient id="steel"><stop stop-color="#10181e"/><stop offset=".35" stop-color="#526479"/><stop offset=".65" stop-color="#1b2634"/><stop offset="1" stop-color="#080b13"/></linearGradient>
+<radialGradient id="helm" cx=".28" cy=".2" r=".75"><stop stop-color="white"/><stop offset=".5" stop-color="#91d9ff"/><stop offset=".99" stop-color="#244a74"/></radialGradient>
+<pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#91bfc9" opacity=".14"/></pattern>
+<pattern id="line" width="8" height="7" patternUnits="userSpaceOnUse"><path stroke="#03080a" stroke-width="2" d="M0 0L8 7"/></pattern>
+<g id="tyre">
+<rect x="-25" y="-44" width="50" height="88" rx="8" fill="url(#t)" stroke="#060a0e" stroke-width="3"/>
+<path d="M-19-40V40M19-40V40" stroke="#707d8d" opacity=".5"/><path d="M-23-30V27M23-30V27" stroke="#c3ff15" stroke-width="2"/>
+<path d="M-13-40V42M0-40V42M13-40V42" stroke="#030608" stroke-width="2" opacity=".32"/></g>
+<g id="half">
+<path d="M0 113H98V132H0M0-144H94V-138H0" fill="#060911"/>
+<path d="M0-174L97-142L0-108M0-194L98-135" stroke="#0a1116" stroke-width="7" fill="none"/>
+<path d="M0-174L97-142L0-108M0-194L98-135" stroke="#8ba4c3" stroke-width="1" fill="none"/>
+<path d="M0 15H82V94L61 190H0Z" fill="#070d12" stroke="#627382"/>
+<path d="M31-15Q86-2 75 58L36 181H11Z" fill="url(#b)" stroke="#12220f" stroke-width="2"/>
+<path d="M45-9L71 4L75 31L45 22Z" fill="#0c141b"/>
+<path d="M47 36L64 42L47 100Z" fill="url(#line)"/>
+<path d="M0-254H82L110-244V-209L28-227L0-202" fill="url(#steel)" stroke="#070912" stroke-width="3"/>
+<path d="M8-246L111-241V-228L16-238Z" fill="url(#b)"/>
+<path d="M10-229L104-221" stroke="#cefe2e" stroke-width="2"/>
+<rect x="103" y="-258" width="10" height="52" rx="3" fill="url(#b)"/>
+<path d="M22-32L61-44" stroke="#131d29" stroke-width="4"/><rect x="55" y="-51" width="19" height="13" rx="4" fill="url(#b)"/>
+<use xlink:href="#tyre" x="95" y="-145"/><g transform="translate(95 145) scale(1.17 1.07)"><use xlink:href="#tyre"/></g>
+<path d="M0 172L88 192V244H0" fill="#0e141e"/><path d="M0 174L79 193M0 188L79 205" stroke="#a8e609" stroke-width="3"/>
+</g>
+<g id="driver">
+<use xlink:href="#half"/><use xlink:href="#half" transform="scale(-1 1)"/>
+<path d="M-12-242H12L30-78C68 4 25 86 13 186H-13C-25 86-68 4-30-78Z" fill="url(#b)" stroke="#a8ed1c" stroke-width="2"/>
+<path d="M-10-213L-27-51L-10-69ZM10-213L27-51L10-69Z" fill="#202c22"/>
+<path d="M0-227V-148" stroke="#efffc7" stroke-width="3"/>
+<path d="M-23 27L0 188L23 27" fill="url(#steel)"/>
+<ellipse cy="-19" rx="33" ry="56" fill="#0a1016" stroke="#719500" stroke-width="4"/>
+<circle cy="-4" r="22" fill="url(#helm)"/><path d="M-21-9Q0-24 21-9L18-19Q0-34-18-19Z" fill="#0d2942"/>
+<path d="M-31 6Q-47-51 0-51Q47-51 31 6M0-51V-77" stroke="#394a54" stroke-width="6" fill="none"/>
+<rect x="-92" y="207" width="184" height="32" fill="url(#b)" rx="4"/>
+<path d="M-91 206H91M-84 241H84" stroke="#d8ff75" stroke-width="3"/>
+<text font-family="Arial,sans-serif" font-weight="900" font-style="italic" font-size="26" text-anchor="middle" fill="#101613" y="232" letter-spacing="9">APEX</text>
+<path d="M-91 191V250M91 191V250" stroke="#121a1e" stroke-width="9"/>
+<rect x="-11" y="245" width="22" height="7" fill="#ff4033"/>
+</g>
+</defs>
+<g transform="translate(430 275) rotate(54)">
+<rect x="-600" y="-650" width="1200" height="1300" fill="url(#grid)"/>
+<g fill="none" stroke="#63828e"><path d="M-289-600V600M260-600V600" stroke-width="3"/><path d="M-261-600V600M232-600V600" stroke-dasharray="30 38"/><path d="M-283-600V600M254-600V600" stroke-width="9" stroke-dasharray="30 30" opacity=".44"/></g>
+<path d="M-100 140L-100 630M100 140V650" stroke="#97ff12" stroke-width="58" opacity=".1"/><path d="M-114 189V622M116 188V590M68 260V450M-73 279V530" stroke="#c3ff38" opacity=".75" stroke-width="2"/>
+<g opacity=".24"><use xlink:href="#driver" transform="translate(-207 114) scale(.73)"/><use xlink:href="#driver" transform="translate(183 299) scale(.65)"/></g>
+<use xlink:href="#driver" transform="translate(0 0) scale(1.12)"/>
+</g></svg>

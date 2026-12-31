@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX Drive Lab — гонки с обучающимся ИИ</title>
+<meta name="description" content="Тренируй 10 000 виртуальных пилотов и выходи на старт против них. Семь версий APEX, две игры в браузере и исходный код.">
+<meta name="theme-color" content="#0b1014"><link rel="stylesheet" href="style.css">
+</head><body>
+<header><div class="wrap bar"><a class="brand" href="#home"><i>///</i> APEX <span>DRIVE LAB</span></a>
+<nav><a href="#versions">Все версии</a><a href="#control">Управление</a><a href="#source">Исходники ↘</a><a href="https://github.com/qwership-it/apex-drive-lab">GitHub ↗</a></nav></div></header>
+<main id="home">
+<div class="hero"><div class="wrap">
+<div class="heroart"><img src="assets/grid.svg" alt="Лаймовый болид APEX на стартовой прямой"></div>
+<div class="intro"><div class="tag"><b></b> Последняя версия  /  07</div>
+<h1>APEX<br><em>ATTACK</em></h1>
+<p>Выведи на старт 10 000 нейросетей. Наблюдай, как они учатся входить в повороты, и попробуй обогнать лучшего пилота.</p>
+<div class="actions"><a class="button" download href="downloads/ApexLabAttack.exe">↓ &nbsp; Скачать Attack</a><a class="button outline" href="play/Apex3D.html">▷ &nbsp; Играть в 3D</a></div>
+<small>Windows x64 · 5,6 МБ &nbsp; / &nbsp; В браузере запускается версия 02</small></div>
+</div></div>
+<section class="wrap" id="versions"><div class="sectionHead"><div><div class="tag">Архив  /  01—07</div><h2>Все версии</h2></div>
+<div class="filters" hidden><button aria-pressed="true" data-filter="all">Все 7</button><button data-filter="pc" aria-pressed="false">Windows</button><button data-filter="web" aria-pressed="false">Браузер</button></div></div>
+<div id="list">
+<article data-system="pc">
+<div class="name"><span>07</span><div><h3>APEX Attack</h3><small>Windows x64 · C#</small></div></div>
+<p>Пилоты учатся на 24 участках трассы. Перед гонкой с игроком ИИ проходит квалификацию на GPU.</p><div class="links"><a download href="downloads/ApexLabAttack.exe">Скачать EXE ↓</a><a download href="downloads/ApexLabAttack-source.zip">Код ZIP ↓</a></div></article>
+<article data-system="pc">
+<div class="name"><span>06</span><div><h3>APEX Aero</h3><small>Windows x64 · C#</small></div></div>
+<p>Сцепление передних и задних шин, перенос нагрузки, поворот колёс и новые шейдеры трассы.</p><div class="links"><a download href="downloads/ApexLabAero.exe">Скачать EXE ↓</a><a download href="downloads/ApexLabAero-source.zip">Код ZIP ↓</a></div></article>
+<article data-system="pc">
+<div class="name"><span>05</span><div><h3>APEX Turbo</h3><small>Windows x64 · C#</small></div></div>
+<p>Общая точка старта и турборежим. На экране виден фактический множитель скорости обучения.</p><div class="links"><a download href="downloads/ApexLabTurbo.exe">Скачать EXE ↓</a><a download href="downloads/ApexLabTurbo-source.zip">Код ZIP ↓</a></div></article>
+<article data-system="pc">
+<div class="name"><span>04</span><div><h3>APEX 10K</h3><small>Windows x64 · C#</small></div></div>
+<p>10 000 пилотов, фоновый расчёт на видеокарте и ускорение до ×100.</p><div class="links"><a download href="downloads/ApexLab10K.exe">Скачать EXE ↓</a><a download href="downloads/ApexLab10K-source.zip">Код ZIP ↓</a></div></article>
+<article data-system="pc">
+<div class="name"><span>03</span><div><h3>APEX Lab</h3><small>Windows x64 · C#</small></div></div>
+<p>Первая версия для Windows. 2 000 нейросетей, свободное управление, ручник и вылеты с трассы.</p><div class="links"><a download href="downloads/ApexLab.exe">Скачать EXE ↓</a><a download href="downloads/ApexLab-source.zip">Код ZIP ↓</a></div></article>
+<article data-system="web">
+<div class="name"><span>02</span><div><h3>APEX 3D</h3><small>Браузер · WebGL</small></div></div>
+<p>20 трасс, 2 000 пилотов и гонка с игроком. Машина автоматически поворачивает вдоль дороги.</p><div class="links"><a href="play/Apex3D.html">Играть ↗</a><a download href="play/Apex3D.html">Код HTML ↓</a></div></article>
+<article data-system="web">
+<div class="name"><span>01</span><div><h3>APEX Classic</h3><small>Браузер · Canvas</small></div></div>
+<p>Вид сверху, три трассы и до 80 машин. Настраивай мутации и наблюдай за отбором пилотов.</p><div class="links"><a href="play/Apex.html">Играть ↗</a><a download href="play/Apex.html">Код HTML ↓</a></div></article>
+</div><p class="note">Сборки Windows запускаются без установки. Нужны .NET Framework 4.x и OpenGL. Для расчёта на GPU в версиях 04–07 требуется OpenGL 4.3. Файлы EXE не подписаны. <a href="downloads/SHA256SUMS.txt">Проверить SHA-256 ↗</a></p></section>
+<section class="wrap two" id="control"><div><div class="tag">Памятка  /  Attack</div><h2>За руль</h2><p>Нажми F и дождись обратного отсчёта. В Attack руль полностью твой. Перед крутым поворотом сбрось газ, а для заноса коротко нажми пробел.</p>
+<p>В режиме наблюдения клавиша T задаёт цель ×10 000. Фактическое ускорение зависит от компьютера и показывается в игре.</p></div>
+<dl><div><dt>W / S</dt><dd>Газ, тормоз и задний ход</dd></div><div><dt>A / D</dt><dd>Руль</dd></div><div><dt>Пробел</dt><dd>Ручник</dd></div><div><dt>F / R</dt><dd>Гонка с ИИ / повторный старт</dd></div><div><dt>C / L</dt><dd>Камера / следить за лидером</dd></div><div><dt>P / H</dt><dd>Пауза / скрыть панели</dd></div><div><dt>X / T</dt><dd>Ускорение ×100 / турборежим</dd></div></dl></section>
+<section id="source" class="wrap"><div class="code"><div><div class="tag">Разработка  /  C# + JavaScript</div><h2>Исходный код</h2><p>Архив содержит все семь версий, OpenTK, скрипт сборки для Windows и инструкции. Код браузерных игр находится внутри HTML.</p></div>
+<a class="button" download href="downloads/APEX-Sources.zip">↓ &nbsp; Все исходники</a></div></section>
+</main><footer class="wrap bar"><span><a href="https://github.com/qwership-it/apex-drive-lab">GitHub ↗</a></span><a href="#home">Наверх ↑</a></footer>
+<script>
+const filters=document.querySelector('.filters');filters.hidden=false;
+filters.onclick=event=>{const target=event.target.dataset.filter;if(!target)return;
+for(const btn of filters.children)btn.setAttribute('aria-pressed',btn.dataset.filter===target);
+for(const row of document.querySelectorAll('article'))row.hidden=target!=='all'&&row.dataset.system!==target};
+</script></body></html>
